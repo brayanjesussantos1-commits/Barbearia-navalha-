@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Barbearia Navalha – Agendamento</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#16202e;--mut:#5b6b7f;--line:#d9dfe7;--navy:#1b2a41;--red:#c8372d;--ok:#1d7a4d;--okbg:#e4f4ec;--errbg:#fbe6e4;--busy:#e9edf2;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1722;--card:#18222f;--ink:#eef2f7;--mut:#9aa8ba;--line:#2a3a4e;--navy:#e8edf4;--red:#ec5b50;--ok:#5fd09a;--okbg:#14352a;--errbg:#3a1c1a;--busy:#202d3d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1722;--card:#18222f;--ink:#eef2f7;--mut:#9aa8ba;--line:#2a3a4e;--navy:#e8edf4;--red:#ec5b50;--ok:#5fd09a;--okbg:#14352a;--errbg:#3a1c1a;--busy:#202d3d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Archivo,system-ui,sans-serif}
+.pole{height:12px;background:repeating-linear-gradient(135deg,var(--red) 0 14px,#fff 14px 28px,#2d5fa8 28px 42px,#fff 42px 56px)}
+header{max-width:960px;margin:0 auto;padding:20px 16px 8px;display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+h1{font-weight:800;font-size:clamp(1.8rem,5vw,2.6rem);line-height:1;margin:0;letter-spacing:-.02em;color:var(--navy)}
+header p{margin:4px 0 0;color:var(--mut)}
+nav{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px}
+nav button{border:0;background:none;color:var(--mut);font:600 15px Archivo,sans-serif;padding:9px 16px;border-radius:7px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--navy);color:var(--bg)}
+main{max-width:960px;margin:0 auto;padding:8px 16px 48px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:14px}
+h2{margin:0 0 12px;font-size:1.1rem;font-weight:800}
+label{display:block;font-weight:600;font-size:.9rem;margin-bottom:4px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.svc{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.svc button{text-align:left;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:12px;cursor:pointer;font:inherit}
+.svc button[aria-pressed=true]{border-color:var(--red);background:var(--card)}
+.svc b{display:block}.svc span{color:var(--mut);font-size:.9rem}
+.slots{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+.slots button{padding:10px 0;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Archivo,sans-serif;cursor:pointer}
+.slots button[aria-pressed=true]{background:var(--navy);color:var(--bg);border-color:var(--navy)}
+.slots button:disabled{background:var(--busy);color:var(--mut);text-decoration:line-through;cursor:not-allowed;opacity:.7}
+.cta{margin-top:16px;border:0;background:var(--red);color:#fff;font:800 16px Archivo,sans-serif;padding:13px 22px;border-radius:10px;cursor:pointer}
+.ghost{border:1px solid var(--line);background:none;color:var(--ink);font:600 13px Archivo,sans-serif;padding:5px 10px;border-radius:7px;cursor:pointer}
+.msg{margin-top:14px;padding:12px 14px;border-radius:10px;font-weight:600}
+.msg.ok{background:var(--okbg);color:var(--ok)}.msg.err{background:var(--errbg);color:var(--red)}
+.hint{color:var(--mut);font-size:.9rem;margin:6px 0 0}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:520px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;font-size:.93rem}
+td.t{width:70px;font-weight:800;color:var(--navy)}
+td.free{color:var(--mut)}td.lunch{background:var(--busy);color:var(--mut)}
+td.busy{background:var(--okbg)}td.busy small{display:block;color:var(--mut)}
+.stats{display:flex;gap:12px;flex-wrap:wrap}
+.stat{flex:1 1 140px;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.stat b{display:block;font-size:1.6rem;font-weight:800;color:var(--navy)}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="pole"></div>
+<header>
+  <div><h1>Barbearia Navalha</h1><p>Agende seu horário em menos de um minuto.</p></div>
+  <nav role="tablist" aria-label="Área">
+    <button role="tab" id="tabC" aria-selected="true">Agendar</button>
+    <button role="tab" id="tabA" aria-selected="false">Painel do barbeiro</button>
+  </nav>
+</header>
+<main>
+<div id="viewC">
+  <section>
+    <h2>Seus dados</h2>
+    <div class="row">
+      <div><label for="nome">Nome completo</label><input id="nome" autocomplete="name" placeholder="Ex.: João Almeida"></div>
+      <div><label for="tel">Telefone (WhatsApp)</label><input id="tel" inputmode="tel" autocomplete="tel" placeholder="(69) 99999-9999"></div>
+    </div>
+    <p class="hint">Se você já é cliente, seu cadastro é reconhecido pelo telefone.</p>
+  </section>
+  <section><h2>Serviço</h2><div class="svc" id="svc"></div></section>
+  <section>
+    <h2>Barbeiro e data</h2>
+    <div class="row">
+      <div><label for="bar">Barbeiro</label><select id="bar"></select></div>
+      <div><label for="dia">Data</label><input type="date" id="dia"></div>
+    </div>
+    <p class="hint">Atendemos de segunda a sábado, das 9h às 19h, com pausa para almoço das 12h às 13h.</p>
+  </section>
+  <section>
+    <h2>Horário</h2>
+    <div class="slots" id="slots"></div>
+    <p class="hint" id="slotHint"></p>
+    <button class="cta" id="ok">Confirmar agendamento</button>
+    <div id="msg" role="status"></div>
+  </section>
+</div>
+
+<div id="viewA" class="hide">
+  <section id="gate">
+    <h2>Acesso do barbeiro</h2>
+    <label for="pin">PIN (demonstração: 1234)</label>
+    <input id="pin" type="password" inputmode="numeric" style="max-width:200px">
+    <div><button class="cta" id="enter">Entrar</button></div>
+    <div id="gmsg" role="status"></div>
+  </section>
+  <div id="panel" class="hide">
+    <section>
+      <div class="row">
+        <div><label for="adia">Dia da agenda</label><input type="date" id="adia"></div>
+        <div style="align-self:end"><button class="ghost" id="hoje">Ir para hoje</button></div>
+      </div>
+      <div class="stats" style="margin-top:14px" id="stats"></div>
+    </section>
+    <section><h2>Agenda do dia</h2><div class="tw" id="agenda"></div></section>
+    <section><h2>Clientes cadastrados</h2><div class="tw" id="clients"></div></section>
+  </div>
+</div>
+</main>
+
+<script>
+const SERVICES=[
+ {id:'corte',n:'Corte',d:30,p:45},
+ {id:'barba',n:'Barba',d:30,p:35},
+ {id:'combo',n:'Corte + barba',d:60,p:70},
+ {id:'sobr',n:'Sobrancelha',d:30,p:20}];
+const BARBERS=[{id:'b1',n:'Rafael'},{id:'b2',n:'Diego'}];
+const OPEN=9*60, CLOSE=19*60, LUNCH=[12*60,13*60], STEP=30, KEY='navalha_v1';
+
+// ---------- armazenamento (localStorage, sempre com try/catch) ----------
+let mem={appts:[],clients:{}};
+function load(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(d&&d.appts&&d.clients)return d}}catch(e){}return mem}
+function save(d){mem=d;try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+
+// ---------- utilidades ----------
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const hm=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const svcOf=id=>SERVICES.find(s=>s.id===id);
+const barOf=id=>BARBERS.find(b=>b.id===id);
+const brl=v=>'R$ '+v.toFixed(2).replace('.',',');
+const digits=s=>s.replace(/\D/g,'');
+const dow=ds=>new Date(ds+'T12:00:00').getDay();
+
+// ---------- núcleo: regra de conflito ----------
+// Dois intervalos [a1,a2) e [b1,b2) se sobrepõem se a1 < b2 E b1 < a2.
+const overlap=(a1,a2,b1,b2)=>a1<b2&&b1<a2;
+
+function slotStatus(data,date,barber,dur,start){
+  const end=start+dur;
+  if(dow(date)===0) return 'Fechado aos domingos';
+  if(start<OPEN||end>CLOSE) return 'Fora do expediente';
+  if(overlap(start,end,LUNCH[0],LUNCH[1])) return 'Almoço';
+  if(date===iso(new Date())){
+    const n=new Date(); if(start<=n.getHours()*60+n.getMinutes()) return 'Horário passado';
+  }
+  for(const a of data.appts){
+    if(a.date===date&&a.barber===barber&&overlap(start,end,a.start,a.start+a.dur)) return 'Ocupado';
+  }
+  return null; // null = livre
+}
+
+// ---------- estado da tela do cliente ----------
+let sel={svc:null,start:null};
+function renderSvc(){
+  $('svc').innerHTML=SERVICES.map(s=>`<button type="button" data-id="${s.id}" aria-pressed="${sel.svc===s.id}"><b>${s.n}</b><span>${s.d} min · ${brl(s.p)}</span></button>`).join('');
+  $('svc').querySelectorAll('button').forEach(b=>b.onclick=()=>{sel.svc=b.dataset.id;sel.start=null;renderSvc();renderSlots()});
+}
+function renderSlots(){
+  const box=$('slots'),hint=$('slotHint'),date=$('dia').value,bar=$('bar').value;
+  if(!sel.svc||!date){box.innerHTML='';hint.textContent='Escolha o serviço e a data para ver os horários livres.';return}
+  if(dow(date)===0){box.innerHTML='';hint.textContent='Fechado aos domingos. Escolha outro dia.';return}
+  const dur=svcOf(sel.svc).d,data=load();let html='',free=0;
+  for(let t=OPEN;t<CLOSE;t+=STEP){
+    if(t>=LUNCH[0]&&t<LUNCH[1]) continue;
+    const st=slotStatus(data,date,bar,dur,t),ok=!st;
+    if(ok)free++;
+    html+=`<button type="button" data-t="${t}" ${ok?'':'disabled'} aria-pressed="${sel.start===t}" title="${st||'Livre'}">${hm(t)}</button>`;
+  }
+  box.innerHTML=html;
+  hint.textContent=free?`${free} horários livres com ${barOf(bar).n}.`:'Sem horários livres neste dia. Tente outra data ou outro barbeiro.';
+  box.querySelectorAll('button:not(:disabled)').forEach(b=>b.onclick=()=>{sel.start=+b.dataset.t;renderSlots()});
+}
+function say(el,text,cls){el.innerHTML=text?`<div class="msg ${cls}">${esc(text)}</div>`:''}
+
+function book(){
+  const nome=$('nome').value.trim(),tel=digits($('tel').value),date=$('dia').value,bar=$('bar').value,out=$('msg');
+  if(nome.length<3||!nome.includes(' ')) return say(out,'Informe nome e sobrenome.','err');
+  if(tel.length<10||tel.length>11) return say(out,'Informe um telefone com DDD, por exemplo (69) 99999-9999.','err');
+  if(!sel.svc) return say(out,'Escolha um serviço.','err');
+  if(!date) return say(out,'Escolha uma data.','err');
+  if(sel.start===null) return say(out,'Escolha um horário.','err');
+  const data=load(),s=svcOf(sel.svc);
+  // Revalida na hora de gravar: outra pessoa pode ter ocupado o horário.
+  const st=slotStatus(data,date,bar,s.d,sel.start);
+  if(st){sel.start=null;renderSlots();return say(out,`Esse horário não está mais disponível (${st.toLowerCase()}). Escolha outro.`,'err')}
+  // Evita o mesmo cliente em dois lugares ao mesmo tempo.
+  const dup=data.appts.find(a=>a.date===date&&a.phone===tel&&overlap(sel.start,sel.start+s.d,a.start,a.start+a.dur));
+  if(dup) return say(out,'Você já tem um agendamento que coincide com esse horário.','err');
+  data.clients[tel]={nome,tel,desde:data.clients[tel]?.desde||iso(new Date())};
+  data.appts.push({id:Date.now().toString(36),date,barber:bar,svc:s.id,start:sel.start,dur:s.d,price:s.p,nome,phone:tel});
+  save(data);
+  const [y,m,d]=date.split('-');
+  say(out,`Agendado, ${nome.split(' ')[0]}! ${s.n} com ${barOf(bar).n} em ${d}/${m}/${y}, das ${hm(sel.start)} às ${hm(sel.start+s.d)}.`,'ok');
+  sel.start=null;renderSlots();
+}
+
+// ---------- painel do barbeiro ----------
+function renderAdmin(){
+  const date=$('adia').value,data=load();
+  if(!date)return;
+  const list=data.appts.filter(a=>a.date===date);
+  const rev=list.reduce((s,a)=>s+a.price,0);
+  $('stats').innerHTML=`<div class="stat"><b>${list.length}</b>agendamentos</div><div class="stat"><b>${brl(rev)}</b>previsto no dia</div>`+
+    BARBERS.map(b=>`<div class="stat"><b>${list.filter(a=>a.barber===b.id).length}</b>com ${b.n}</div>`).join('');
+  if(dow(date)===0){$('agenda').innerHTML='<p class="hint">Barbearia fechada aos domingos.</p>'}
+  else{
+    let h='<table><thead><tr><th>Hora</th>'+BARBERS.map(b=>`<th>${b.n}</th>`).join('')+'</tr></thead><tbody>';
+    for(let t=OPEN;t<CLOSE;t+=STEP){
+      h+=`<tr><td class="t">${hm(t)}</td>`;
+      for(const b of BARBERS){
+        if(t>=LUNCH[0]&&t<LUNCH[1]){h+='<td class="lunch">Almoço</td>';continue}
+        const a=list.find(x=>x.barber===b.id&&t>=x.start&&t<x.start+x.dur);
+        if(!a) h+='<td class="free">Livre</td>';
+        else if(a.start===t) h+=`<td class="busy"><b>${esc(a.nome)}</b> <button class="ghost" data-del="${a.id}">Cancelar</button><small>${svcOf(a.svc).n} · ${a.dur} min · ${esc(a.phone)}</small></td>`;
+        else h+='<td class="busy"><small>continua…</small></td>';
+      }
+      h+='</tr>';
+    }
+    $('agenda').innerHTML=h+'</tbody></table>';
+    $('agenda').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+      const d=load();d.appts=d.appts.filter(x=>x.id!==b.dataset.del);save(d);renderAdmin();renderSlots();
+    });
+  }
+  const cs=Object.values(data.clients);
+  $('clients').innerHTML=cs.length?'<table><thead><tr><th>Nome</th><th>Telefone</th><th>Visitas agendadas</th></tr></thead><tbody>'+
+    cs.map(c=>`<tr><td>${esc(c.nome)}</td><td>${esc(c.tel)}</td><td>${data.appts.filter(a=>a.phone===c.tel).length}</td></tr>`).join('')+'</tbody></table>':
+    '<p class="hint">Nenhum cliente cadastrado ainda. O cadastro é criado no primeiro agendamento.</p>';
+}
+
+// ---------- inicialização ----------
+function nextOpenDay(){const d=new Date();if(d.getDay()===0)d.setDate(d.getDate()+1);return iso(d)}
+$('bar').innerHTML=BARBERS.map(b=>`<option value="${b.id}">${b.n}</option>`).join('');
+$('dia').min=iso(new Date());$('dia').value=nextOpenDay();
+$('adia').value=iso(new Date());
+$('tel').addEventListener('blur',()=>{ // reconhece cliente pelo telefone
+  const c=load().clients[digits($('tel').value)];if(c&&!$('nome').value)$('nome').value=c.nome;
+});
+$('dia').onchange=()=>{sel.start=null;renderSlots()};
+$('bar').onchange=()=>{sel.start=null;renderSlots()};
+$('ok').onclick=book;
+$('adia').onchange=renderAdmin;
+$('hoje').onclick=()=>{$('adia').value=iso(new Date());renderAdmin()};
+function tab(admin){
+  $('viewC').classList.toggle('hide',admin);$('viewA').classList.toggle('hide',!admin);
+  $('tabC').setAttribute('aria-selected',!admin);$('tabA').setAttribute('aria-selected',admin);
+  if(admin)renderAdmin();else renderSlots();
+}
+$('tabC').onclick=()=>tab(false);$('tabA').onclick=()=>tab(true);
+$('enter').onclick=()=>{
+  if($('pin').value==='1234'){$('gate').classList.add('hide');$('panel').classList.remove('hide');renderAdmin()}
+  else say($('gmsg'),'PIN incorreto.','err');
+};
+$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('enter').click()});
+renderSvc();renderSlots();
+</script>
+</body>
+</html>
